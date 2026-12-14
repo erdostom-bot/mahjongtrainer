@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Hand from '../components/Hand';
 import River from '../components/River';
 import AcceptanceModal from './AcceptanceModal';
-import AcceptanceTable from './AcceptanceTable';
 import { generateEfficiencyHand } from '../engine/generate';
 import { calculateStandardShanten } from '../engine/shanten';
 import {
@@ -48,8 +47,6 @@ export default function EfficiencyMode() {
   const [roundComplete, setRoundComplete] = useState(false);
   const [roundDiscards, setRoundDiscards] = useState<DiscardResult[]>([]);
   const [analysisResult, setAnalysisResult] = useState<DiscardResult | null>(null);
-  // Open by default; if the player collapses it, it stays collapsed for the session.
-  const [correctAnalysisOpen, setCorrectAnalysisOpen] = useState(true);
   const [attempts, setAttempts] = useState<EfficiencyAttempt[]>(loadEfficiencyAttempts());
 
   useEffect(() => {
@@ -197,16 +194,6 @@ export default function EfficiencyMode() {
               ))}
             </div>
           )}
-          {lastDiscard.optimal && (
-            <details
-              className="acceptance-details"
-              open={correctAnalysisOpen}
-              onToggle={e => setCorrectAnalysisOpen(e.currentTarget.open)}
-            >
-              <summary>Acceptance analysis</summary>
-              <AcceptanceTable result={lastDiscard} />
-            </details>
-          )}
         </div>
       )}
 
@@ -216,7 +203,7 @@ export default function EfficiencyMode() {
         </div>
       )}
 
-      <button className="primary-button next-hand-button" onClick={newRound}>
+      <button className="primary-button" onClick={newRound}>
         {roundComplete ? 'Next Hand' : 'New Hand'}
       </button>
 

@@ -22,8 +22,16 @@ export default function AcceptanceModal({ result, onClose }: AcceptanceModalProp
           </button>
         </div>
         <p className="modal-subtitle">
-          Your discard (<span className="chosen-label">{tileLabel(result.chosenTile)}</span>) vs best (
-          <span className="best-label">{tileLabel(result.bestTile)}</span>).
+          {result.optimal ? (
+            <>
+              Your discard (<span className="best-label">{tileLabel(result.chosenTile)}</span>) was best.
+            </>
+          ) : (
+            <>
+              Your discard (<span className="chosen-label">{tileLabel(result.chosenTile)}</span>) vs best (
+              <span className="best-label">{tileLabel(result.bestTile)}</span>).
+            </>
+          )}
         </p>
 
         <Hand tiles={result.handTiles} drawnIndex={result.drawnIndex} disabled />
