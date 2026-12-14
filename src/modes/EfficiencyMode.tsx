@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Hand from '../components/Hand';
 import River from '../components/River';
 import AcceptanceModal from './AcceptanceModal';
+import AcceptanceTable from './AcceptanceTable';
 import { generateEfficiencyHand } from '../engine/generate';
 import { calculateStandardShanten } from '../engine/shanten';
 import {
@@ -47,6 +48,8 @@ export default function EfficiencyMode() {
   const [roundComplete, setRoundComplete] = useState(false);
   const [roundDiscards, setRoundDiscards] = useState<DiscardResult[]>([]);
   const [analysisResult, setAnalysisResult] = useState<DiscardResult | null>(null);
+  // Open by default; if the player collapses it, it stays collapsed for the session.
+  const [correctAnalysisOpen, setCorrectAnalysisOpen] = useState(true);
   const [attempts, setAttempts] = useState<EfficiencyAttempt[]>(loadEfficiencyAttempts());
 
   useEffect(() => {
@@ -178,7 +181,7 @@ export default function EfficiencyMode() {
         <div className="result-panel">
           <div className={lastDiscard.optimal ? 'correct' : 'incorrect'}>
             {lastDiscard.optimal
-              ? `Correct! ${tileLabel(lastDiscard.chosenTile)} is best (${lastDiscard.chosenUkeire} ukeire).`
+              ? correctMessage(lastDiscard)
               : `You chose ${tileLabel(lastDiscard.chosenTile)} (${lastDiscard.chosenUkeire} ukeire). Best was ${tileLabel(lastDiscard.bestTile)} (${lastDiscard.bestUkeire} ukeire).`}
           </div>
           {!lastDiscard.optimal && (
@@ -194,6 +197,16 @@ export default function EfficiencyMode() {
               ))}
             </div>
           )}
+          {lastDiscard.optimal && (
+            <details
+              className="acceptance-details"
+              open={correctAnalysisOpen}
+              onToggle={e => setCorrectAnalysisOpen(e.currentTarget.open)}
+            >
+              <summary>Acceptance analysis</summary>
+              <AcceptanceTable result={lastDiscard} />
+            </details>
+          )}
         </div>
       )}
 
@@ -203,7 +216,7 @@ export default function EfficiencyMode() {
         </div>
       )}
 
-      <button className="primary-button" onClick={newRound}>
+      <button className="primary-button next-hand-button" onClick={newRound}>
         {roundComplete ? 'Next Hand' : 'New Hand'}
       </button>
 
@@ -223,6 +236,16 @@ function tileCountsFromTiles(tiles: TileIndex[]): number[] {
     counts[tile]++;
   }
   return counts;
+}
+
+function correctMessage(result: DiscardResult): string {
+  const tied = result.options
+    .filter(o => o.value === result.bestUkeire && o.tile !== result.chosenTile)
+    .map(o => tileLabel(o.tile));
+  const chosen = tileLabel(result.chosenTile);
+  return tied.length === 0
+    ? `Correct! ${chosen} is best (${result.chosenUkeire} ukeire).`
+    : `Correct! ${chosen} ties for best with ${tied.join(', ')} (${result.chosenUkeire} ukeire).`;
 }
 
 function tileLabel(tile: TileIndex): string {
